@@ -6,7 +6,13 @@ type User = { id: string; email: string; username: string; displayName?: string 
 type Workspace = { id: string; name: string; slug: string; };
 type Repository = { id: string; name: string; slug: string; description?: string | null; visibility: "PRIVATE" | "INTERNAL" | "PUBLIC"; defaultBranch: string; updatedAt: string; };
 const API = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
-const nav = [{ label: "Overview", icon: LayoutDashboard }, { label: "Repositories", icon: GitBranch }, { label: "Merge requests", icon: GitPullRequest }, { label: "Issues", icon: CircleDot }, { label: "CI / CD", icon: Workflow }, { label: "Code security", icon: ShieldCheck }, { label: "Web IDE", icon: Code2 }, { label: "Terminal", icon: Terminal }, { label: "AI workspace", icon: Bot }, { label: "Documentation", icon: BookOpen }];
+const nav = [
+{label:"Overview",icon:LayoutDashboard,group:"WORKSPACE"},{label:"Repositories",icon:GitBranch,group:"WORKSPACE"},{label:"Members",icon:Activity,group:"WORKSPACE"},
+{label:"Code Editor",icon:Code2,group:"CODE WORKSPACE"},{label:"File Explorer",icon:BookOpen,group:"CODE WORKSPACE"},{label:"Git Changes",icon:GitBranch,group:"CODE WORKSPACE"},{label:"Code Review",icon:GitPullRequest,group:"CODE WORKSPACE"},
+{label:"Terminal",icon:Terminal,group:"TERMINAL & RUNTIME"},{label:"Runtime Status",icon:Activity,group:"TERMINAL & RUNTIME"},{label:"Process Manager",icon:Workflow,group:"TERMINAL & RUNTIME"},
+{label:"AI Workspace",icon:Bot,group:"AI WORKSPACE"},{label:"Model Selector",icon:Settings2,group:"AI WORKSPACE"},{label:"Tool Execution",icon:Workflow,group:"AI WORKSPACE"},
+{label:"Pipelines",icon:Workflow,group:"DELIVERY"},{label:"Merge Requests",icon:GitPullRequest,group:"DELIVERY"},{label:"Issues",icon:CircleDot,group:"DELIVERY"},
+{label:"Code Security",icon:ShieldCheck,group:"MANAGE"},{label:"Documentation",icon:BookOpen,group:"MANAGE"},{label:"Notifications",icon:Bell,group:"MANAGE"},{label:"Profile",icon:Activity,group:"MANAGE"},{label:"Settings",icon:Settings2,group:"MANAGE"}];
 async function request<T>(path: string, token: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...init, headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}), ...init?.headers } });
   if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.error || `Request failed (${response.status})`); }
@@ -79,8 +85,7 @@ export default function App() {
     <aside className={menu ? "sidebar open" : "sidebar"}>
       <div className="brand"><div className="brand-mark">Z</div><div><b>ZSKBOT</b><small>DEVELOPER PLATFORM</small></div><button className="mobile-close" onClick={() => setMenu(false)}><X size={18}/></button></div>
       <div className="workspace"><span className="workspace-icon">Z</span><select aria-label="Workspace" value={workspaceId} onChange={e=>setWorkspaceId(e.target.value)}><option value="">No workspace</option>{workspaces.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></div>
-      <div className="nav-label">WORKSPACE</div><nav>{nav.map(item=><button key={item.label} className={active===item.label?"nav-item selected":"nav-item"} onClick={()=>{setActive(item.label);setMenu(false)}}><item.icon size={17}/><span>{item.label}</span></button>)}</nav>
-      <div className="nav-label bottom-label">MANAGE</div><button className="nav-item" onClick={()=>setActive("Settings")}><Settings2 size={17}/>Settings</button>
+      <nav className="devhub-nav">{["WORKSPACE","CODE WORKSPACE","TERMINAL & RUNTIME","AI WORKSPACE","DELIVERY","MANAGE"].map(group=><section className="nav-group" key={group}><div className="nav-label">{group}</div>{nav.filter(item=>item.group===group).map(item=><button key={item.label} className={active===item.label?"nav-item selected":"nav-item"} onClick={()=>{setActive(item.label);setMenu(false)}}><item.icon size={16}/><span>{item.label}</span></button>)}</section>)}</nav>
       <div className="sidebar-foot"><div className="avatar">{user.username.slice(0,1).toUpperCase()}</div><div><b>{user.username}</b><small>{user.email}</small></div><button className="icon-btn" onClick={signOut} aria-label="Sign out"><LogOut size={16}/></button></div>
     </aside>
     <main className="main">
@@ -88,9 +93,10 @@ export default function App() {
       <div className="content">
         <div className="welcome"><div><div className="eyebrow"><span className="live-dot"/> DEVELOPER CONTROL CENTER</div><h1>{active==="Overview"?"Workspace overview":active}</h1><p>Live data returned by your connected DevHub API.</p></div></div>
         {error && <div className="error-box">{error}</div>}
+        <ModulePreview active={active} />
         {loading && <div className="empty-state">Loading workspace data…</div>}
         {!loading && active==="Overview" && <section className="stats"><Stat icon={<GitBranch/>} label="Repositories" value={String(repositories.length)}/><Stat icon={<GitPullRequest/>} label="Merge requests" value="—" note="Not connected"/><Stat icon={<CircleDot/>} label="Issues" value="—" note="Not connected"/><Stat icon={<Activity/>} label="Pipelines" value="—" note="Not connected"/></section>}
-        <div className="section-head"><div><h2>{active==="Overview"?"Repositories":active}</h2><p>{active==="Repositories"?"Repositories stored in the selected workspace":"Live module status"}</p></div>{active==="Overview"||active==="Repositories"?<button className="primary-btn" onClick={()=>setShowCreate(true)} disabled={!workspaceId}><Plus size={15}/> New repository</button>:null}</div>
+        {(active==="Overview"||active==="Repositories") && <><div className="section-head"><div><h2>{active==="Overview"?"Repositories":active}</h2><p>{active==="Repositories"?"Repositories stored in the selected workspace":"Live module status"}</p></div>{active==="Overview"||active==="Repositories"?<button className="primary-btn" onClick={()=>setShowCreate(true)} disabled={!workspaceId}><Plus size={15}/> New repository</button>:null}</div>
         {active==="Overview"||active==="Repositories" ? <><div className="repo-toolbar"><div className="search-box"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a repository…"/></div></div><div className="repo-list">{shown.map(r=><article className="repo-row" key={r.id}><div className="repo-symbol"><Code2 size={19}/></div><div className="repo-info"><div className="repo-title">{r.name}<span className="visibility">{r.visibility}</span></div><div className="repo-path">{r.slug} · {r.defaultBranch}</div><div className="repo-meta"><span>Updated {new Date(r.updatedAt).toLocaleString()}</span></div></div><div className="pipeline"><span/>Repository</div><button className="row-open" aria-label={`Open ${r.name}`}><ArrowUpRight size={17}/></button></article>)}{shown.length===0&&<div className="empty-state">{repositories.length===0?"No repositories in this workspace yet. Create the first repository to begin.":"No repositories match this search."}</div>}</div></> : <div className="empty-state"><b>{active} is not connected yet.</b><p>This module will appear after its backend service is implemented and verified. No placeholder activity or sample records are shown.</p></div>}
         {showCreate && <div className="modal-backdrop"><section className="modal"><div className="panel-head"><h3>Create in DevHub</h3><button className="icon-btn" onClick={()=>setShowCreate(false)}><X size={17}/></button></div>{workspaces.length===0?<form onSubmit={createWorkspace} className="auth-form"><label>Workspace name<input value={workspaceName} onChange={e=>setWorkspaceName(e.target.value)} required/></label><label>Workspace slug<input value={workspaceSlug} onChange={e=>setWorkspaceSlug(e.target.value)} pattern="[a-z0-9][a-z0-9-]*" required/></label><button className="primary-btn">Create workspace</button></form>:<form onSubmit={createRepository} className="auth-form"><label>Repository name<input value={repoName} onChange={e=>setRepoName(e.target.value)} required/></label><label>Repository slug<input value={repoSlug} onChange={e=>setRepoSlug(e.target.value)} pattern="[a-z0-9][a-z0-9._-]*" required/></label><button className="primary-btn" disabled={!workspaceId}>Create private repository</button></form>}</section></div>}
         <footer>ZSKBOT DEVHUB <span>API-CONNECTED FOUNDATION · v0.1.0</span></footer>
@@ -127,4 +133,31 @@ function Landing({onSignIn}:{onSignIn:()=>void}) {
     </main>
     <footer className="landing-footer"><span>ZSKBOT DEVHUB</span><span>DEVELOPER PLATFORM · v0.1.0</span></footer>
   </div>;
+}
+
+function ModulePreview({active}:{active:string}) {
+const data:Record<string,[string,string,string[]]> = {
+"Members":["Members & permissions","Manage workspace access and role assignments.",["Member directory","Workspace roles","Invitations"]],
+"Code Editor":["Code workspace","A focused editor with project navigation and a dedicated working area.",["Explorer","Editor canvas","Problems & output"]],
+"File Explorer":["Project files","Browse repository structure and inspect files.",["File tree","Selected file","File details"]],
+"Git Changes":["Git changes","Review working tree changes and branch context.",["Current branch","Changed files","Commit summary"]],
+"Code Review":["Code review","Inspect proposed changes and review discussions.",["Review queue","Diff viewer","Comments"]],
+"Terminal":["Terminal","A terminal workspace with readable console and mobile controls.",["Terminal session","Command input","Session controls"]],
+"Runtime Status":["Runtime status","Inspect runtime health and connected environments.",["Runtime overview","Environment","Resource metrics"]],
+"Process Manager":["Process manager","A structured view for active processes.",["Process list","Process details","Execution history"]],
+"AI Workspace":["AI workspace","Conversations, project context and tool-assisted tasks.",["Conversation panel","Context sources","Tool activity"]],
+"Model Selector":["Model settings","Review model providers and configuration.",["Available providers","Model configuration","Capability details"]],
+"Tool Execution":["Tool execution","Inspect tools, permissions and execution history.",["Tool catalog","Permission review","Execution log"]],
+"Pipelines":["Pipelines","Pipeline runs, stages and artifacts.",["Pipeline list","Run details","Artifacts"]],
+"Merge Requests":["Merge requests","Review proposed changes and approval status.",["Review queue","Request detail","Approvals"]],
+"Issues":["Issues","Track work items with filters and ownership.",["Issue board","Issue detail","Labels & milestones"]],
+"Code Security":["Code security","Security findings, policies and remediation.",["Security overview","Findings","Policies"]],
+"Documentation":["Documentation","Project documentation organized by repository and topic.",["Documentation tree","Article reader","Search docs"]],
+"Notifications":["Notifications","A unified inbox for workspace and account events.",["All activity","Mentions","Preferences"]],
+"Profile":["Personal profile","Manage your public identity and account details.",["Profile details","Account identity","Sessions"]],
+"Settings":["Settings","Manage preferences, security and connected services.",["General preferences","Security","Connected services"]]
+};
+if(active==="Overview"||active==="Repositories")return null;
+const d=data[active];if(!d)return null;
+return <section className="module-preview"><div className="module-head"><div className="eyebrow"><span className="live-dot"/>DEVHUB / {active.toUpperCase()}</div><h2>{d[0]}</h2><p>{d[1]}</p></div><div className="module-layout"><div className="module-primary"><div className="module-toolbar"><span>SCREEN DESIGN PREVIEW</span><span>UI / UX DRAFT</span></div><div className="module-placeholder"><div className="module-icon"><Code2 size={22}/></div><h3>{d[2][0]}</h3><p>Giao diện đang được hoàn thiện. Không hiển thị dữ liệu mẫu hoặc giả lập hoạt động.</p><div className="skeleton-row"/><div className="skeleton-row short"/></div></div><div className="module-secondary">{d[2].slice(1).map((s,i)=><article className="module-card" key={s}><small>0{i+2} / COMPONENT</small><b>{s}</b><span>Layout preview · Chưa kết nối</span></article>)}<article className="module-note"><b>Design status</b><p>Chỉ thiết kế UI/UX ở giai đoạn này. API và thao tác nghiệp vụ sẽ chờ duyệt toàn bộ giao diện.</p></article></div></div></section>;
 }
