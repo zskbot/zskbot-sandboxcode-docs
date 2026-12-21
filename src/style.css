@@ -110,3 +110,13 @@
 .module-note p{font-size:10px;line-height:1.7;color:#888;margin:8px 0 0}
 @media(max-width:900px){.devhub-nav{max-height:calc(100dvh - 210px)}}
 @media(max-width:650px){.nav-group{margin-bottom:11px}.nav-item{height:35px}.module-head{padding:12px 0 18px}.module-head h2{font-size:22px}.module-layout{grid-template-columns:1fr}.module-placeholder{min-height:220px;padding:20px}.module-secondary{grid-template-columns:1fr 1fr}.module-note{grid-column:1/-1}.module-card{min-height:100px;padding:13px}}
+
+
+/* Authentication recovery and verification preview states */
+.auth-link{border:0;background:transparent;color:#ddd;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:11px;padding:4px 0;cursor:pointer}
+.preview-link{justify-self:center;text-align:center;color:#aaa}
+.auth-help{font-size:11px;line-height:1.7;color:#858585;margin:0}
+.auth-notice{border:1px solid #66552f;background:#17130b;color:#e6d3a4;padding:12px;margin:0 0 14px;font-size:11px;line-height:1.6}
+.preview-disclaimer{margin:12px 0 0;text-align:center;color:#a58d5b;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.verify-mark{width:54px;height:54px;border:1px solid #343434;display:grid;place-items:center;color:#aaa;margin:4px auto 8px}
+@media(max-width:650px){.auth-link{font-size:11px}.auth-help{font-size:10px}}
