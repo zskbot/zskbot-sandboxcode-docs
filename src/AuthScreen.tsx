@@ -17,9 +17,10 @@ export default function AuthScreen({ api, loading, error: apiError, onSuccess }:
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (mode === "register" && password !== confirmPassword) { setFormError("Mật khẩu xác nhận không khớp."); return; } setBusy(true); setFormError(""); setNotice("");
     try {
+      if (!api) throw new Error("API chưa được cấu hình. Vui lòng thiết lập VITE_API_URL trước khi đăng nhập.");
       const response = await fetch(`${api}/v1/auth/${mode === "login" ? "login" : "register"}`, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify(mode === "login" ? { identity: email, password } : { email, username, password })
+        body: JSON.stringify(mode === "login" ? { identity: email.trim(), password } : { email: email.trim(), username: username.trim(), password })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Không thể xác thực tài khoản.");
