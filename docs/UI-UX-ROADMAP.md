@@ -3,7 +3,7 @@
 Branch: `feature/devhub-platform-foundation`
 
 ## Delivery rule
-Complete and review all UI/UX screens before implementing new business workflows, API integrations, or backend modules. A screen is complete only after its Preview URL and screenshots are recorded, mobile and desktop layouts are checked, navigation and interaction states are reviewed, and the user explicitly approves it. Do not mark a group complete on behalf of the user.
+Build two UI groups in parallel where their files and responsibilities are separable. Group 1 Authentication and Group 2 Public homepage are the active parallel workstreams. Keep shared navigation and styling changes coordinated to avoid conflicting writes. A screen is complete only after its Preview URL and screenshots are recorded, mobile and desktop layouts are checked, navigation and interaction states are reviewed, and the user explicitly approves it. Do not mark a group complete on behalf of the user. UI work may continue in the other active group while one group awaits acceptance.
 
 ## Groups and screen inventory
 
@@ -79,10 +79,12 @@ For every group, add:
 - Issues remaining:
 - User approval: Pending
 
-## Current status — 2026-12-21
-- Group 1: Existing auth UI and Preview exist; final user acceptance is pending.
-- Group 2: Initial public homepage exists; Preview build and visual acceptance are pending.
-- Groups 3–9: Initial navigation and module layout shells are being prepared; individual screens still require full design and review.
+## Current status — 2026-12-22
+- Parallel workstreams active: Group 1 Authentication + Group 2 Public homepage.
+- Group 1: Login, registration, forgot-password, reset-password and verification UI states exist. Latest branch Preview is READY; final screenshots, responsive/interaction review and user acceptance remain pending. Recovery and verification remain UI-only; no email is sent and no password is changed.
+- Group 2: Initial public homepage is implemented in the `Landing` component in `src/App.tsx`, with responsive styling in `src/style.css`: hero, platform capability overview, principles, CTA and sign-in navigation. Latest branch Preview is READY; screenshots, responsive/interaction review and user acceptance remain pending.
+- Latest verified Preview: `https://zskbot-devhub-review-5qnb6miqn-4rtmjp7z8r-3698.vercel.app` (deployment `dpl_81asbLzBMFa6m9tq3NfDQzVPnhEn`, commit `9f86de33adeb50abbc617ff7984cdeb54b7db75e`).
+- Groups 3–9: Initial navigation and module layout shells exist; individual screens still require full design and review.
 - New backend feature implementation: blocked until all nine UI/UX groups are approved.
 - Production deployment and merge to main: not authorized.
 
@@ -93,3 +95,10 @@ For every group, add:
 - Reset screen displays a URL `token` query parameter if supplied, but does not validate it.
 - Existing login/register API requests remain unchanged. OAuth buttons remain disabled until provider configuration exists.
 - Acceptance remains pending: mobile screenshots and interaction evidence are not yet captured; desktop/mobile visual review and user approval are still required.
+
+
+### Parallel delivery protocol (2026-12-22)
+- Keep Group 1 and Group 2 progressing concurrently; do not block homepage work on Authentication acceptance or vice versa.
+- Use isolated component/file changes where practical, then integrate and build one shared Preview from the feature branch.
+- Track acceptance independently per group. A READY deployment is build evidence only, not visual acceptance.
+- Do not start Group 3 until the active parallel groups have reached their agreed review checkpoint, unless the user changes scope.
