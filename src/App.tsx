@@ -20,7 +20,7 @@ async function request<T>(path: string, token: string, init?: RequestInit): Prom
 }
 export default function App() {
   const [active, setActive] = useState("Overview");
-  const [showAuth, setShowAuth] = useState(false);
+  const [showAuth, setShowAuth] = useState(() => new URLSearchParams(window.location.search).has("token"));
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
   const [token, setToken] = useState(() => localStorage.getItem("devhub_access_token") || sessionStorage.getItem("devhub_access_token") || "");
