@@ -3,7 +3,7 @@ import { ArrowLeft, Eye, EyeOff, Code2, Globe, Mail, ShieldCheck } from "lucide-
 type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 type Props = { api: string; loading: boolean; error: string; onSuccess: (token: string) => void };
 export default function AuthScreen({ api, loading, error: apiError, onSuccess }: Props) {
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>(() => new URLSearchParams(window.location.search).has("token") ? "reset" : "login");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -15,7 +15,7 @@ export default function AuthScreen({ api, loading, error: apiError, onSuccess }:
   const [notice, setNotice] = useState("");
   function changeMode(next: Mode) { setMode(next); setFormError(""); setNotice(""); setPassword(""); setConfirmPassword(""); }
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setFormError(""); setNotice("");
+    e.preventDefault(); if (mode === "register" && password !== confirmPassword) { setFormError("Mật khẩu xác nhận không khớp."); return; } setBusy(true); setFormError(""); setNotice("");
     try {
       const response = await fetch(`${api}/v1/auth/${mode === "login" ? "login" : "register"}`, {
         method: "POST", headers: { "content-type": "application/json" },
@@ -45,8 +45,9 @@ export default function AuthScreen({ api, loading, error: apiError, onSuccess }:
         <label>Email / Gmail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@gmail.com" autoComplete="email" required/></label>
         {mode === "register" && <label>Tên người dùng<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="username" autoComplete="username" minLength={3} maxLength={32} required/></label>}
         <label>Mật khẩu<span className="password-wrap"><input type={visible?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Nhập mật khẩu" autoComplete={mode==="login"?"current-password":"new-password"} minLength={mode==="register"?12:1} required/><button type="button" className="password-toggle" onClick={()=>setVisible(v=>!v)} aria-label={visible?"Ẩn mật khẩu":"Hiện mật khẩu"}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label>
+        {mode === "register" && <label>Xác nhận mật khẩu<input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Nhập lại mật khẩu" autoComplete="new-password" minLength={12} required/></label>}
         {mode === "login" && <div className="auth-options"><label className="remember"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/>Ghi nhớ</label><button type="button" className="auth-link" onClick={()=>changeMode("forgot")}>Quên mật khẩu?</button></div>}
-        <button className="auth-submit" disabled={busy||loading}>{busy?"ĐANG XỬ LÝ…":mode==="login"?"ĐĂNG NHẬP":"TẠO TÀI KHOẢN"}</button>
+        <button className="auth-submit" disabled={busy||loading||(mode==="register"&&password!==confirmPassword)}>{busy?"ĐANG XỬ LÝ…":mode==="login"?"ĐĂNG NHẬP":"TẠO TÀI KHOẢN"}</button>
       </form> : null}
       {mode === "forgot" && <form className="mobile-auth-form" onSubmit={e=>{e.preventDefault();setNotice("Chế độ xem trước: API gửi email khôi phục chưa được tích hợp. Không có email nào được gửi.");}}>
         <label>Địa chỉ email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@gmail.com" autoComplete="email" required/></label>
