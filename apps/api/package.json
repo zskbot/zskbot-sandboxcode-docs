@@ -11,7 +11,8 @@
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
     "db:dev": "prisma migrate dev",
-    "test:unit": "tsx --test src/**/*.test.ts",
+    "test:unit": "tsx --test src/*.test.ts",
+    "test:integration": "tsx --test test/*.test.ts",
     "test:tenant-isolation": "tsx --test test/tenant-isolation.test.ts"
   },
   "dependencies": {
