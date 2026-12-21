@@ -16,15 +16,13 @@ export default function App() {
   const [active, setActive] = useState("Overview");
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
-  const [token, setToken] = useState(() => sessionStorage.getItem("devhub_access_token") || "");
+  const [token, setToken] = useState(() => localStorage.getItem("devhub_access_token") || sessionStorage.getItem("devhub_access_token") || "");
   const [user, setUser] = useState<User | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [workspaceId, setWorkspaceId] = useState("");
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [identity, setIdentity] = useState("");
-  const [password, setPassword] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [repoName, setRepoName] = useState("");
   const [repoSlug, setRepoSlug] = useState("");
@@ -56,14 +54,7 @@ export default function App() {
     return () => { cancelled = true; };
   }, [token, workspaceId]);
 
-  async function login(event: React.FormEvent) {
-    event.preventDefault(); setError("");
-    try {
-      const result = await request<{ user: User; accessToken: string }>("/v1/auth/login", "", { method: "POST", body: JSON.stringify({ identity, password }) });
-      sessionStorage.setItem("devhub_access_token", result.accessToken); setToken(result.accessToken); setPassword("");
-    } catch (e) { setError(e instanceof Error ? e.message : "Sign in failed"); }
-  }
-  function signOut() { sessionStorage.removeItem("devhub_access_token"); setToken(""); setUser(null); setWorkspaces([]); setRepositories([]); setWorkspaceId(""); }
+  function signOut() { localStorage.removeItem("devhub_access_token"); sessionStorage.removeItem("devhub_access_token"); setToken(""); setUser(null); setWorkspaces([]); setRepositories([]); setWorkspaceId(""); }
   async function createWorkspace(event: React.FormEvent) {
     event.preventDefault(); setError("");
     try {
