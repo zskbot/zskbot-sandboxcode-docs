@@ -10,9 +10,9 @@ Complete and review all UI/UX screens before implementing new business workflows
 ### Group 1 — Authentication
 - [ ] Login
 - [ ] Registration
-- [ ] Forgot password
-- [ ] Reset password
-- [ ] Verification, loading, validation and error states
+- [x] Forgot password — UI preview only; API not connected
+- [x] Reset password — UI preview only; token/API validation not connected
+- [x] Verification preview, basic validation and auth error state — email delivery/API not connected
 
 ### Group 2 — Public homepage
 - [ ] Homepage
@@ -85,3 +85,11 @@ For every group, add:
 - Groups 3–9: Initial navigation and module layout shells are being prepared; individual screens still require full design and review.
 - New backend feature implementation: blocked until all nine UI/UX groups are approved.
 - Production deployment and merge to main: not authorized.
+
+
+### Group 1 — implementation note (2026-12-21)
+- Added forgot-password, reset-password and email-verification preview states to `src/AuthScreen.tsx`.
+- Recovery and verification screens are explicitly marked UI PREVIEW; they do not send email or change credentials.
+- Reset screen displays a URL `token` query parameter if supplied, but does not validate it.
+- Existing login/register API requests remain unchanged. OAuth buttons remain disabled until provider configuration exists.
+- Acceptance remains pending: mobile screenshots and interaction evidence are not yet captured; desktop/mobile visual review and user approval are still required.
