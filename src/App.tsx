@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AuthScreen from "./AuthScreen";
 import { Activity, ArrowUpRight, Bell, BookOpen, Bot, CircleDot, Code2, GitBranch, GitPullRequest, LayoutDashboard, LogOut, Menu, Plus, Search, Settings2, ShieldCheck, Terminal, Workflow, X } from "lucide-react";
 
 type User = { id: string; email: string; username: string; displayName?: string | null };
@@ -79,7 +80,7 @@ export default function App() {
     } catch (e) { setError(e instanceof Error ? e.message : "Repository creation failed"); }
   }
 
-  if (!user) return <div className="shell auth-shell"><main className="auth-card"><div className="brand"><div className="brand-mark">Z</div><div><b>ZSKBOT</b><small>DEVELOPER PLATFORM</small></div></div><div className="eyebrow">DEVHUB ACCESS</div><h1>Sign in to your workspace.</h1><p>Use an account registered with this DevHub API.</p>{error && <div className="error-box">{error}</div>}<form onSubmit={login} className="auth-form"><label>Email or username<input value={identity} onChange={e=>setIdentity(e.target.value)} autoComplete="username" required/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required/></label><button className="primary-btn" disabled={loading || !identity || !password}>Sign in</button></form><small className="muted">API: {API || "same origin"} · No demo account is provided.</small></main></div>;
+  if (!user) return <AuthScreen api={API} loading={loading} error={error} onSuccess={(accessToken) => { setToken(accessToken); setPassword(""); }} />;
 
   return <div className="shell">
     <aside className={menu ? "sidebar open" : "sidebar"}>
