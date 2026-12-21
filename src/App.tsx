@@ -71,7 +71,7 @@ export default function App() {
     } catch (e) { setError(e instanceof Error ? e.message : "Repository creation failed"); }
   }
 
-  if (!user) return <AuthScreen api={API} loading={loading} error={error} onSuccess={(accessToken) => { setToken(accessToken); setPassword(""); }} />;
+  if (!user) return <AuthScreen api={API} loading={loading} error={error} onSuccess={(accessToken) => { setToken(accessToken); }} />;
 
   return <div className="shell">
     <aside className={menu ? "sidebar open" : "sidebar"}>
