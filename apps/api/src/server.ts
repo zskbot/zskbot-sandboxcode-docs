@@ -7,6 +7,7 @@ import rateLimit from "@fastify/rate-limit";
 import { PrismaClient } from "@prisma/client";
 import { authRoutes } from "./routes/auth.js";
 import { repositoryRoutes } from "./routes/repositories.js";
+import { workspaceRoutes } from "./routes/workspaces.js";
 
 const required = ["DATABASE_URL", "JWT_SECRET"] as const;
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
@@ -24,6 +25,7 @@ app.get("/health/ready", async (_request, reply) => {
   catch { return reply.code(503).send({ status: "not_ready", database: "unavailable" }); }
 });
 await app.register(authRoutes, { prefix: "/v1/auth" });
+await app.register(workspaceRoutes, { prefix: "/v1/workspaces" });
 await app.register(repositoryRoutes, { prefix: "/v1" });
 const close = async () => { await app.close(); await prisma.$disconnect(); };
 process.on("SIGINT", close); process.on("SIGTERM", close);
