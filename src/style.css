@@ -81,3 +81,32 @@
 .landing-band{padding:55px 18px}.principles{grid-template-columns:1fr;gap:25px;margin-top:28px}.principles h3{margin:9px 0 5px}.landing-cta{padding:70px 18px 78px}.landing-cta h2{font-size:38px}.landing-footer{padding:0 16px;font-size:7px;letter-spacing:.6px}
 }
 @media(max-width:360px){.capability-grid{grid-template-columns:1fr}.capability{min-height:155px}.landing-actions{align-items:flex-start;flex-direction:column}}
+
+
+/* DevHub information architecture and module screen previews */
+.devhub-nav{overflow-y:auto;min-height:0;flex:1;padding-bottom:12px}
+.nav-group{margin-bottom:15px}
+.nav-group .nav-label{padding-top:4px}
+.module-preview{margin:0 0 28px}
+.module-head{padding:20px 0 23px;border-bottom:1px solid #292929}
+.module-head h2{font-size:26px;letter-spacing:-1px;margin:12px 0 7px}
+.module-head>p{font-size:11px;color:#888;line-height:1.7;margin:0;max-width:600px}
+.module-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:14px;margin-top:17px}
+.module-primary,.module-card,.module-note{border:1px solid #2d2d2d;background:#0b0b0b}
+.module-toolbar{height:38px;border-bottom:1px solid #292929;padding:0 12px;display:flex;align-items:center;justify-content:space-between;color:#777;font:8px 'DM Mono';letter-spacing:1px}
+.module-state{color:#b4b4b4}
+.module-placeholder{min-height:300px;padding:28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.module-icon{width:42px;height:42px;border:1px solid #383838;display:grid;place-items:center;color:#aaa}
+.module-placeholder h3{font-size:17px;margin:18px 0 8px}
+.module-placeholder p{font-size:11px;line-height:1.7;color:#858585;max-width:430px;margin:0 0 25px}
+.skeleton-row{height:8px;width:76%;background:#1d1d1d;margin:5px 0}.skeleton-row.short{width:49%}
+.module-secondary{display:grid;align-content:start;gap:10px}
+.module-card{padding:17px;min-height:105px;display:flex;flex-direction:column;gap:12px}
+.module-card small{font:8px 'DM Mono';color:#777;letter-spacing:1px}
+.module-card b{font-size:12px;font-weight:550}
+.module-card span{font-size:9px;color:#777}
+.module-note{padding:16px}
+.module-note b{font-size:11px}
+.module-note p{font-size:10px;line-height:1.7;color:#888;margin:8px 0 0}
+@media(max-width:900px){.devhub-nav{max-height:calc(100dvh - 210px)}}
+@media(max-width:650px){.nav-group{margin-bottom:11px}.nav-item{height:35px}.module-head{padding:12px 0 18px}.module-head h2{font-size:22px}.module-layout{grid-template-columns:1fr}.module-placeholder{min-height:220px;padding:20px}.module-secondary{grid-template-columns:1fr 1fr}.module-note{grid-column:1/-1}.module-card{min-height:100px;padding:13px}}
