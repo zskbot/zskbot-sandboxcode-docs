@@ -14,6 +14,7 @@ async function request<T>(path: string, token: string, init?: RequestInit): Prom
 }
 export default function App() {
   const [active, setActive] = useState("Overview");
+  const [showAuth, setShowAuth] = useState(false);
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
   const [token, setToken] = useState(() => localStorage.getItem("devhub_access_token") || sessionStorage.getItem("devhub_access_token") || "");
@@ -71,7 +72,8 @@ export default function App() {
     } catch (e) { setError(e instanceof Error ? e.message : "Repository creation failed"); }
   }
 
-  if (!user) return <AuthScreen api={API} loading={loading} error={error} onSuccess={(accessToken) => { setToken(accessToken); }} />;
+  if (!user && showAuth) return <AuthScreen api={API} loading={loading} error={error} onSuccess={(accessToken) => { setToken(accessToken); }} />;
+  if (!user) return <Landing onSignIn={() => setShowAuth(true)} />;
 
   return <div className="shell">
     <aside className={menu ? "sidebar open" : "sidebar"}>
@@ -97,3 +99,32 @@ export default function App() {
   </div>;
 }
 function Stat({icon,label,value,note}:{icon:React.ReactNode;label:string;value:string;note?:string}){return <div className="stat"><div className="stat-top">{icon}<span>{label}</span></div><strong>{value}</strong><small>{note||"From API response"}</small></div>}
+
+
+function Landing({onSignIn}:{onSignIn:()=>void}) {
+  const capabilities = [
+    { n:"01", title:"Source control", desc:"Quản lý repository và cộng tác mã nguồn trong workspace riêng.", tag:"REPOSITORIES" },
+    { n:"02", title:"CI / CD workflows", desc:"Một nền tảng cho quy trình build, kiểm thử và triển khai khi dịch vụ được kết nối.", tag:"AUTOMATION" },
+    { n:"03", title:"AI workspace", desc:"Không gian làm việc dành cho tác vụ AI, hỗ trợ quy trình phát triển phần mềm.", tag:"ASSISTED DEVELOPMENT" },
+    { n:"04", title:"Web IDE & Terminal", desc:"Định hướng môi trường code và terminal thống nhất trên cùng hệ sinh thái.", tag:"DEVELOPER TOOLS" },
+    { n:"05", title:"Security & access", desc:"Nền tảng phân quyền workspace và repository theo vai trò.", tag:"ACCESS CONTROL" },
+    { n:"06", title:"Documentation", desc:"Tổ chức tài liệu kỹ thuật cùng dự án và quy trình phát triển.", tag:"KNOWLEDGE" }
+  ];
+  return <div className="landing">
+    <header className="landing-nav"><a className="landing-brand" href="#"><span className="brand-mark">Z</span><span><b>ZSKBOT</b><small>DEVHUB</small></span></a><button className="landing-login" onClick={onSignIn}>Đăng nhập <ArrowUpRight size={15}/></button></header>
+    <main>
+      <section className="landing-hero">
+        <div className="eyebrow"><span className="live-dot"/> DEVELOPER PLATFORM · FOUNDATION</div>
+        <h1>Một không gian.<br/><span>Mọi quy trình</span> phát triển.</h1>
+        <p className="landing-lead">DevHub kết nối mã nguồn, công cụ phát triển và không gian làm việc vào một nền tảng thống nhất dành cho đội ngũ kỹ thuật.</p>
+        <div className="landing-actions"><button className="landing-primary" onClick={onSignIn}>Truy cập DevHub <ArrowUpRight size={16}/></button><a href="#platform">Khám phá nền tảng <span>↓</span></a></div>
+        <div className="landing-console"><div className="console-top"><span>DEVHUB / WORKSPACE</span><span>PLATFORM OVERVIEW</span></div><div className="console-body"><div className="console-side"><i></i><i></i><i></i><i></i></div><div className="console-main"><div className="console-kicker">DEVELOPER CONTROL CENTER</div><div className="console-title">Build with clarity.</div><div className="console-lines"><i></i><i></i><i></i></div><div className="console-grid"><span>REPOSITORIES</span><span>WORKSPACES</span><span>TOOLCHAIN</span></div></div></div><div className="console-bottom"><span>SECURE BY DESIGN</span><span>MODULAR ARCHITECTURE</span><span>API-DRIVEN</span></div></div>
+        <div className="landing-scroll">SCROLL TO EXPLORE <span>↓</span></div>
+      </section>
+      <section className="landing-section" id="platform"><div className="section-index">01 / PLATFORM</div><div className="landing-section-head"><h2>Công cụ cần thiết.<br/>Trong cùng một hệ sinh thái.</h2><p>Kiến trúc module cho phép mở rộng từng năng lực mà không làm mất đi trải nghiệm thống nhất.</p></div><div className="capability-grid">{capabilities.map(x=><article className="capability" key={x.n}><div className="capability-top"><span>{x.n}</span><ArrowUpRight size={16}/></div><h3>{x.title}</h3><p>{x.desc}</p><small>{x.tag}</small></article>)}</div></section>
+      <section className="landing-band"><div className="section-index">02 / PRINCIPLES</div><div className="principles"><div><b>01</b><h3>API-driven</h3><p>Dữ liệu thật từ backend, không dùng số liệu minh họa giả.</p></div><div><b>02</b><h3>Modular</h3><p>Mỗi module có ranh giới rõ ràng và có thể triển khai độc lập.</p></div><div><b>03</b><h3>Access-aware</h3><p>Workspace và repository được kiểm soát theo vai trò.</p></div></div></section>
+      <section className="landing-cta"><div className="section-index">03 / GET STARTED</div><h2>Sẵn sàng làm việc<br/>trong DevHub?</h2><p>Đăng nhập để truy cập workspace của bạn.</p><button className="landing-primary" onClick={onSignIn}>Đăng nhập tài khoản <ArrowUpRight size={16}/></button></section>
+    </main>
+    <footer className="landing-footer"><span>ZSKBOT DEVHUB</span><span>DEVELOPER PLATFORM · v0.1.0</span></footer>
+  </div>;
+}
