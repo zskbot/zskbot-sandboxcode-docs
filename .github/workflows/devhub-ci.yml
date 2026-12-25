@@ -1,0 +1,54 @@
+name: DevHub CI
+on:
+  push:
+    branches: ["feature/**", "main"]
+  pull_request:
+    branches: ["main"]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: devhub
+          POSTGRES_PASSWORD: devhub
+          POSTGRES_DB: devhub
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U devhub -d devhub"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      DATABASE_URL: postgresql://devhub:devhub@localhost:5432/devhub?schema=public
+      TEST_DATABASE_URL: postgresql://devhub:devhub@localhost:5432/devhub?schema=public
+      JWT_SECRET: ci-only-secret-do-not-use-outside-tests-1234567890
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx prisma validate
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm run build
+      - run: npm run test:unit
+      - run: npm run test:integration
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
